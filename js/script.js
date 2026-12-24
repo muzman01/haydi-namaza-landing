@@ -12,32 +12,10 @@ window.addEventListener('load', () => {
     loader.classList.add('hidden');
     document.body.style.overflow = '';
     triggerHeroReveal();
-  }, 1800);
+  }, 700);
 });
 
 document.body.style.overflow = 'hidden';
-
-// ── PARTICLES ────────────────────────────────────────
-function createParticles() {
-  const container = document.getElementById('particles');
-  if (!container) return;
-  const count = 25;
-  for (let i = 0; i < count; i++) {
-    const p = document.createElement('span');
-    p.className = 'particle';
-    const size = Math.random() * 3 + 1;
-    p.style.cssText = `
-      left: ${Math.random() * 100}%;
-      width: ${size}px;
-      height: ${size}px;
-      animation-duration: ${Math.random() * 15 + 10}s;
-      animation-delay: ${Math.random() * 10}s;
-      opacity: ${Math.random() * 0.4 + 0.1};
-    `;
-    container.appendChild(p);
-  }
-}
-createParticles();
 
 // ── NAVBAR SCROLL ─────────────────────────────────────
 const navbar = document.getElementById('navbar');
@@ -60,7 +38,8 @@ mobileMenu.querySelectorAll('a').forEach(link => {
 // ── SMOOTH SCROLL ─────────────────────────────────────
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   anchor.addEventListener('click', (e) => {
-    const target = document.querySelector(anchor.getAttribute('href'));
+    const href = anchor.getAttribute('href');
+    const target = href.length > 1 ? document.querySelector(href) : null;
     if (!target) return;
     e.preventDefault();
     const offset = navbar.offsetHeight + 16;
@@ -140,54 +119,26 @@ document.querySelectorAll('.faq-item').forEach(item => {
     const isOpen = item.classList.contains('open');
     document.querySelectorAll('.faq-item.open').forEach(open => {
       open.classList.remove('open');
+      open.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
     });
     if (!isOpen) item.classList.add('open');
+    btn.setAttribute('aria-expanded', String(!isOpen));
   });
 });
 
-// ── LIVE COUNTDOWN ────────────────────────────────────
-function updateCountdown() {
-  const countdownEl = document.getElementById('countdown');
-  if (!countdownEl) return;
+// ── KERVAN SAHNESİ: VAKTE GÖRE GÖRSEL ──────────────────
+const scene = document.getElementById('scene');
+const sceneTabs = scene.querySelectorAll('.scene-tabs button');
 
-  const now = new Date();
-  const yatsiHour = 22, yatsiMin = 15;
-  const target = new Date(now);
-  target.setHours(yatsiHour, yatsiMin, 0, 0);
-
-  if (now > target) target.setDate(target.getDate() + 1);
-
-  const diff = Math.floor((target - now) / 1000);
-  const h = Math.floor(diff / 3600);
-  const m = Math.floor((diff % 3600) / 60);
-  const s = diff % 60;
-
-  countdownEl.textContent = `${h} sa ${m} dk ${s} sn sonra`;
+function showTime(time) {
+  scene.querySelectorAll('img').forEach(img => img.classList.toggle('on', img.dataset.time === time));
+  sceneTabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.time === time)));
 }
 
-updateCountdown();
-setInterval(updateCountdown, 1000);
-
-// ── PARALLAX ON HERO SCROLL ───────────────────────────
-window.addEventListener('scroll', () => {
-  const scrollY = window.scrollY;
-  const geos = document.querySelectorAll('.hero-geo');
-  geos.forEach((geo, i) => {
-    const speed = (i + 1) * 0.08;
-    geo.style.transform = `translateY(${scrollY * speed}px) rotate(${scrollY * 0.02}deg)`;
-  });
-}, { passive: true });
-
-// ── FEATURE CARD STAGGER ──────────────────────────────
-const featureCards = document.querySelectorAll('.feature-card');
-featureCards.forEach((card, i) => {
-  card.style.transitionDelay = `${i * 0.08}s`;
-});
-
-const screenCards = document.querySelectorAll('.screen-card');
-screenCards.forEach((card, i) => {
-  card.style.transitionDelay = `${i * 0.1}s`;
-});
+// Ziyaretçinin saatine göre yaklaşık vakit; sonra düğmelerle değişir.
+const hour = new Date().getHours();
+showTime(hour < 4 || hour >= 20 ? 'isha' : hour < 9 ? 'fajr' : hour < 15 ? 'dhuhr' : hour < 18 ? 'asr' : 'maghrib');
+sceneTabs.forEach(tab => tab.addEventListener('click', () => showTime(tab.dataset.time)));
 
 // ── ACTIVE NAV LINK ───────────────────────────────────
 const sections = document.querySelectorAll('section[id]');
